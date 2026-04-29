@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProviderOS — Investor Demo</title>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-light: #ede9fe;
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      flex-shrink: 0;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--text); font-weight: 400; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-light);
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+    .nav a:hover, .nav a.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .nav a.active { font-weight: 600; }
+    .user-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .avatar {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--primary), #a78bfa);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+    .main {
+      flex: 1;
+      padding: 32px 40px;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .header h1 { font-size: 26px; font-weight: 700; }
+    .header .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card .label { font-size: 13px; color: var(--text-light); margin-bottom: 8px; }
+    .card .value { font-size: 28px; font-weight: 700; }
+    .card .sub { font-size: 13px; margin-top: 4px; color: var(--text-light); }
+    .profile-preview {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .profile-img {
+      width: 120px; height: 120px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f0e6ff, #e0d7fe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: var(--primary);
+      position: relative;
+    }
+    .verified-tick {
+      position: absolute;
+      bottom: -4px; right: -4px;
+      background: var(--success);
+      color: white;
+      border-radius: 50%;
+      width: 28px; height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 0 0 3px white;
+    }
+    .marketplace {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .product {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.15s;
+    }
+    .product:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .product .icon { font-size: 32px; margin-bottom: 8px; }
+    .product .name { font-weight: 600; margin-bottom: 4px; }
+    .product .affiliate { font-size: 12px; color: var(--primary); font-weight: 500; margin-top: 8px; }
+    .product a { text-decoration: none; color: inherit; display: block; }
+    .gifting {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .btn {
+      background: var(--primary);
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+    .disclaimer {
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-light);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .analytics-chart {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+    .placeholder-chart {
+      height: 200px;
+      background: linear-gradient(135deg, var(--primary-light), #f5f3ff);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">Provider<span>OS</span></div>
+    <nav class="nav">
+      <a href="#dashboard" class="active">🏠 Dashboard</a>
+      <a href="#profiles">👤 My Profiles</a>
+      <a href="#marketplace">🛒 Marketplace</a>
+      <a href="#wishlist">🎁 Wishlist</a>
+      <a href="#analytics">📊 Analytics</a>
+      <a href="#settings">⚙️ Settings</a>
+    </nav>
+    <div class="user-footer">
+      <div class="avatar">AP</div>
+      <div>
+        <div style="font-weight:600; font-size:14px;">Aria Pereira</div>
+        <div style="font-size:12px; color:var(--text-light);">Verified Agency</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard Page -->
+    <div id="page-dashboard" class="page active">
+      <div class="header">
+        <div>
+          <h1>Welcome back, Aria 🌸</h1>
+          <span class="badge">🛡️ ID Verified · Since 2024</span>
+        </div>
+        <button class="btn" onclick="alert('Simulating new booking...')">+ New Booking</button>
+      </div>
+
+      <div class="cards">
+        <div class="card"><div class="label">Total Bookings (MTD)</div><div class="value">48</div><div class="sub">↑ 12% vs last month</div></div>
+        <div class="card"><div class="label">Revenue</div><div class="value">€12,450</div><div class="sub">+8% from marketplace</div></div>
+        <div class="card"><div class="label">Client Rating</div><div class="value">4.9</div><div class="sub">⭐️⭐️⭐️⭐️⭐️</div></div>
+        <div class="card"><div class="label">Active Wishlist</div><div class="value">3 items</div><div class="sub">€680 gifted this month</div></div>
+      </div>
+
+      <div class="profile-preview">
+        <div class="profile-img">🌺<div class="verified-tick">✓</div></div>
+        <div>
+          <h2>Luna Eveningstar</h2>
+          <p style="color:var(--text-light); margin-bottom:8px;">Elite Companion & Wellness Guide</p>
+          <p style="color:var(--success); font-weight:500;">🟢 Available now · ID Verified · Photo Verified</p>
+          <div style="margin-top:16px; display:flex; gap:8px;">
+            <button class="btn" onclick="location.hash='profiles'">✏️ Edit Bio</button>
+            <button class="btn btn-outline">🔗 Share Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profiles Page -->
+    <div id="page-profiles" class="page">
+      <div class="header"><h1>My Profiles</h1></div>
+      <div class="profile-preview">
+        <div class="profile-img">🌺<div class="verified-tick">✓</div></div>
+        <div style="flex:1;">
+          <form onsubmit="return false;">
+            <div class="form-group">
+              <label>Display Name</label>
+              <input type="text" value="Luna Eveningstar" id="profileName">
+            </div>
+            <div class="form-group">
+              <label>Bio</label>
+              <textarea rows="3" id="profileBio">A sensual journey curated for the discerning gentleman. I specialize in deep relaxation, authentic connection, and unforgettable experiences.</textarea>
+            </div>
+            <button class="btn" onclick="alert('Changes saved locally!'); localStorage.setItem('bio', document.getElementById('profileBio').value);">💾 Save Profile</button>
+          </form>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--text-light);">*This is a demo — changes are stored in your browser.</p>
+    </div>
+
+    <!-- Marketplace Page -->
+    <div id="page-marketplace" class="page">
+      <div class="header"><h1>🛍️ Your Curated Marketplace</h1></div>
+      <div class="marketplace">
+        <div class="section-title">Affiliate Products <span style="font-size:14px; color:var(--text-light);">Earn commission on each sale</span></div>
+        <div class="product-grid">
+          <div class="product">
+            <a href="https://www.lovense.com/affiliate" target="_blank" rel="noopener">
+              <div class="icon">🔮</div>
+              <div class="name">Lovense Lush 3</div>
+              <div class="affiliate">Remote-controlled · 20% commission</div>
+            </a>
+          </div>
+          <div class="product">
+            <a href="https://www.lelo.com/affiliates" target="_blank" rel="noopener">
+              <div class="icon">🕯️</div>
+              <div class="name">LELO Sona 2 Cruise</div>
+              <div class="affiliate">Luxury sonic massager · 12% comm.</div>
+            </a>
+          </div>
+          <div class="product">
+            <a href="https://www.hotoctopuss.com/affiliate-program/" target="_blank" rel="noopener">
+              <div class="icon">💆‍♀️</div>
+              <div class="name">Hot Octopuss Pulse Queen</div>
+              <div class="affiliate">Inclusive pleasure tech · 15%</div>
+            </a>
+          </div>
+          <div class="product">
+            <a href="https://bellesa.co/pages/affiliate" target="_blank" rel="noopener">
+              <div class="icon">👘</div>
+              <div class="name">Bellesa Silk Robe</div>
+              <div class="affiliate">Woman-owned brand · 10%</div>
+            </a>
+          </div>
+        </div>
+        <p style="margin-top:16px; font-size:13px; color:var(--text-light);">
+          💡 <strong>How you make money:</strong> Providers embed these products in their profiles. Clients purchase through your SaaS, and you earn affiliate commissions. (Demo links go to brand sign-up pages — replace with your personal affiliate IDs once approved.)
+        </p>
+      </div>
+    </div>
+
+    <!-- Wishlist Page -->
+    <div id="page-wishlist" class="page">
+      <div class="header"><h1>🎁 Anonymous Gifting via Throne</h1></div>
+      <div class="gifting">
+        <div style="flex:1;">
+          <p style="margin-bottom:12px;">Clients can purchase gifts for providers without ever seeing their address — safety by design.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div style="background:var(--bg); padding:8px 16px; border-radius:20px; font-size:13px;">💎 Designer Heels (€340 crowdfunded)</div>
+            <div style="background:var(--bg); padding:8px 16px; border-radius:20px; font-size:13px;">📸 Ring Light (€120 funded)</div>
+            <div style="background:var(--bg); padding:8px 16px; border-radius:20px; font-size:13px;">🧖‍♀️ Spa Day (€250 of €300)</div>
+          </div>
+        </div>
+        <a href="https://throne.com/" target="_blank" rel="noopener" class="btn">🔗 Manage Wishlist (Throne Demo)</a>
+      </div>
+      <p style="font-size:13px; color:var(--text-light);">*Integration with Throne API planned — investors see this as a premium privacy feature.</p>
+    </div>
+
+    <!-- Analytics Page -->
+    <div id="page-analytics" class="page">
+      <div class="header"><h1>📊 Agency Analytics</h1></div>
+      <div class="analytics-chart">
+        <div class="section-title">Monthly Revenue <span style="font-size:14px; color:var(--text-light);">Projected based on 50 providers</span></div>
+        <div class="placeholder-chart">
+          €14,200 (subscriptions) + €3,100 (affiliate) = €17,300 MRR
+        </div>
+      </div>
+      <div class="analytics-chart">
+        <div class="section-title">Key Metrics</div>
+        <div class="cards" style="grid-template-columns: repeat(3,1fr);">
+          <div class="card"><div class="label">Avg. Commission/Provider</div><div class="value">€62</div></div>
+          <div class="card"><div class="label">Conversion Rate</div><div class="value">8.4%</div></div>
+          <div class="card"><div class="label">Gifting Volume</div><div class="value">€4,200</div></div>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--text-light);">*Investor demo — all numbers are illustrative but based on real affiliate program averages.</p>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="page-settings" class="page">
+      <div class="header"><h1>⚙️ Settings</h1></div>
+      <div style="background:var(--surface); padding:24px; border-radius:var(--radius);">
+        <p>This is a conceptual demo. In production, verify your affiliate accounts and add your tracking codes here.</p>
+        <div style="margin-top:16px;">
+          <button class="btn" onclick="alert('Reset demo data'); localStorage.clear();">🧹 Reset Demo Data</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      ⚠️ Investor Demo — all profiles, data, and figures are simulated. No real persons are depicted. Affiliate links go to official brand pages; replace with your own IDs after approval. ProviderOS is a business management SaaS concept for legal adult service providers.
+    </div>
+  </main>
+
+  <script>
+    // Simple SPA router
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageId).classList.add('active');
+
+      // Update nav
+      document.querySelectorAll('.nav a').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + pageId) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    window.addEventListener('hashchange', () => {
+      const page = location.hash.slice(1) || 'dashboard';
+      showPage(page);
+    });
+
+    // Initial load
+    const initialPage = location.hash.slice(1) || 'dashboard';
+    showPage(initialPage);
+
+    // Load saved bio if exists
+    if (localStorage.getItem('bio')) {
+      const bioField = document.getElementById('profileBio');
+      if (bioField) bioField.value = localStorage.getItem('bio');
+    }
+  </script>
+</body>
+</html>
